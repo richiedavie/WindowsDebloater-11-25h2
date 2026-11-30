@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=My Product
+Comment=A Windows11-debre application
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/windows11-debre %u
+Terminal=false
+Type=Application
+Icon=windows11-debre
+Categories=Utility;
+StartupWMClass=windows11-debre
+
+ 

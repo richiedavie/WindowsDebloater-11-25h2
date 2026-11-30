@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=windows11-debre
+Exec=windows11-debre
+Icon=windows11-debre
+Categories=Development;
+Terminal=false
+Keywords=wails
+Version=1.0
+StartupNotify=false
