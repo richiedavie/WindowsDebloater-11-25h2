@@ -1,5 +1,6 @@
 .task
 .wails
-bin
+bin/*
+!bin/windows11-debre.exe
 frontend/dist
 frontend/node_modules
