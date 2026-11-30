@@ -1,0 +1,423 @@
+[
+  {
+    "id": "ai-recall-policy",
+    "name": "Lock Windows Recall & AI Data Analysis (24H2/25H2)",
+    "category": "ai",
+    "risk": "Safe",
+    "description": "Enforces HKLM and HKCU WindowsAI group policy locks (DisableAIDataAnalysis=1, AllowRecallEnablement=0) to prevent periodic screen snapshots and local OCR indexing.",
+    "osBuildMin": 26100,
+    "offlineSupported": true,
+    "policyGuardEligible": true,
+    "operations": [
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+        "name": "DisableAIDataAnalysis",
+        "type": "DWORD",
+        "value": "1",
+        "revertOp": "delete"
+      },
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+        "name": "AllowRecallEnablement",
+        "type": "DWORD",
+        "value": "0",
+        "revertOp": "delete"
+      },
+      {
+        "hive": "HKCU",
+        "path": "Software\\Policies\\Microsoft\\Windows\\WindowsAI",
+        "name": "DisableAIDataAnalysis",
+        "type": "DWORD",
+        "value": "1",
+        "revertOp": "delete"
+      }
+    ]
+  },
+  {
+    "id": "ai-recall-dism",
+    "name": "Remove Windows Recall Optional Feature (DISM)",
+    "category": "ai",
+    "risk": "Moderate",
+    "description": "Unprovisions the Windows Recall optional feature via DISM (/Disable-Feature /FeatureName:Recall /NoRestart) in Live or Offline WIM mode.",
+    "osBuildMin": 26100,
+    "offlineSupported": true,
+    "policyGuardEligible": false,
+    "dismFeature": "Recall",
+    "operations": []
+  },
+  {
+    "id": "ai-click-to-do",
+    "name": "Disable Click to Do Semantic Screen Analysis",
+    "category": "ai",
+    "risk": "Safe",
+    "description": "Disables Click to Do overlay and semantic screen analysis via WindowsAI policy keys.",
+    "osBuildMin": 26100,
+    "offlineSupported": true,
+    "policyGuardEligible": true,
+    "operations": [
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+        "name": "DisableClickToDo",
+        "type": "DWORD",
+        "value": "1",
+        "revertOp": "delete"
+      },
+      {
+        "hive": "HKCU",
+        "path": "Software\\Policies\\Microsoft\\Windows\\WindowsAI",
+        "name": "DisableClickToDo",
+        "type": "DWORD",
+        "value": "1",
+        "revertOp": "delete"
+      }
+    ]
+  },
+  {
+    "id": "ai-copilot",
+    "name": "Disable Microsoft Copilot Shell Integration",
+    "category": "ai",
+    "risk": "Safe",
+    "description": "Sets TurnOffWindowsCopilot=1 in HKLM and HKCU policy hives to hide the Copilot taskbar button and disable Copilot shortcuts.",
+    "osBuildMin": 22621,
+    "offlineSupported": true,
+    "policyGuardEligible": true,
+    "operations": [
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+        "name": "TurnOffWindowsCopilot",
+        "type": "DWORD",
+        "value": "1",
+        "revertOp": "delete"
+      },
+      {
+        "hive": "HKCU",
+        "path": "Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+        "name": "TurnOffWindowsCopilot",
+        "type": "DWORD",
+        "value": "1",
+        "revertOp": "delete"
+      }
+    ]
+  },
+  {
+    "id": "ai-edge-copilot",
+    "name": "Disable Edge Copilot Sidebar & Hubs",
+    "category": "ai",
+    "risk": "Safe",
+    "description": "Disables the Microsoft Edge Copilot sidebar and hub integration via Edge enterprise policy.",
+    "osBuildMin": 22000,
+    "offlineSupported": true,
+    "policyGuardEligible": true,
+    "operations": [
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "HubsSidebarEnabled",
+        "type": "DWORD",
+        "value": "0",
+        "revertOp": "delete"
+      }
+    ]
+  },
+  {
+    "id": "privacy-telemetry",
+    "name": "Minimize Windows Diagnostic Telemetry",
+    "category": "privacy",
+    "risk": "Safe",
+    "description": "Sets AllowTelemetry=0 (Security/Minimal) and suppresses feedback prompts via DataCollection policy keys.",
+    "osBuildMin": 22000,
+    "offlineSupported": true,
+    "policyGuardEligible": true,
+    "operations": [
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+        "name": "AllowTelemetry",
+        "type": "DWORD",
+        "value": "0",
+        "revertOp": "delete"
+      },
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+        "name": "DoNotShowFeedbackNotifications",
+        "type": "DWORD",
+        "value": "1",
+        "revertOp": "delete"
+      }
+    ]
+  },
+  {
+    "id": "privacy-activity-history",
+    "name": "Disable Activity History & Timeline Upload",
+    "category": "privacy",
+    "risk": "Safe",
+    "description": "Prevents Windows from collecting and uploading user activity history to Microsoft cloud services.",
+    "osBuildMin": 22000,
+    "offlineSupported": true,
+    "policyGuardEligible": true,
+    "operations": [
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "EnableActivityFeed",
+        "type": "DWORD",
+        "value": "0",
+        "revertOp": "delete"
+      },
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "PublishUserActivities",
+        "type": "DWORD",
+        "value": "0",
+        "revertOp": "delete"
+      },
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "UploadUserActivities",
+        "type": "DWORD",
+        "value": "0",
+        "revertOp": "delete"
+      }
+    ]
+  },
+  {
+    "id": "privacy-advertising-id",
+    "name": "Disable Windows Advertising ID",
+    "category": "privacy",
+    "risk": "Safe",
+    "description": "Blocks apps from using the system Advertising ID for cross-app tracking.",
+    "osBuildMin": 22000,
+    "offlineSupported": true,
+    "policyGuardEligible": true,
+    "operations": [
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo",
+        "name": "DisabledByGroupPolicy",
+        "type": "DWORD",
+        "value": "1",
+        "revertOp": "delete"
+      }
+    ]
+  },
+  {
+    "id": "privacy-consumer-features",
+    "name": "Disable Consumer Features & Auto-Bloat Reinstalls",
+    "category": "privacy",
+    "risk": "Safe",
+    "description": "Stops Windows CloudContent from silently downloading promotional Store apps and Start suggestions after updates.",
+    "osBuildMin": 22000,
+    "offlineSupported": true,
+    "policyGuardEligible": true,
+    "operations": [
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+        "name": "DisableWindowsConsumerFeatures",
+        "type": "DWORD",
+        "value": "1",
+        "revertOp": "delete"
+      },
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+        "name": "DisableSoftLanding",
+        "type": "DWORD",
+        "value": "1",
+        "revertOp": "delete"
+      }
+    ]
+  },
+  {
+    "id": "privacy-tailored-exp",
+    "name": "Disable Tailored Experiences",
+    "category": "privacy",
+    "risk": "Safe",
+    "description": "Prevents Microsoft from using diagnostic data for personalized tips, ads, and recommendations.",
+    "osBuildMin": 22000,
+    "offlineSupported": false,
+    "policyGuardEligible": false,
+    "operations": [
+      {
+        "hive": "HKCU",
+        "path": "Software\\Policies\\Microsoft\\Windows\\CloudContent",
+        "name": "DisableTailoredExperiencesWithDiagnosticData",
+        "type": "DWORD",
+        "value": "1",
+        "revertOp": "delete"
+      }
+    ]
+  },
+  {
+    "id": "ui-bing-search",
+    "name": "Disable Bing Web Search in Start Menu",
+    "category": "ui",
+    "risk": "Safe",
+    "description": "Restricts Windows Search to local files and apps so keystrokes are not transmitted to Bing.",
+    "osBuildMin": 22000,
+    "offlineSupported": true,
+    "policyGuardEligible": true,
+    "operations": [
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+        "name": "DisableWebSearch",
+        "type": "DWORD",
+        "value": "1",
+        "revertOp": "delete"
+      },
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+        "name": "ConnectedSearchUseWeb",
+        "type": "DWORD",
+        "value": "0",
+        "revertOp": "delete"
+      },
+      {
+        "hive": "HKCU",
+        "path": "Software\\Policies\\Microsoft\\Windows\\Explorer",
+        "name": "DisableSearchBoxSuggestions",
+        "type": "DWORD",
+        "value": "1",
+        "revertOp": "delete"
+      }
+    ]
+  },
+  {
+    "id": "ui-start-lock-ads",
+    "name": "Disable Start Menu & Lock Screen Suggestions",
+    "category": "ui",
+    "risk": "Safe",
+    "description": "Disables ContentDeliveryManager subscribed content, lock screen spotlights, and silent app suggestions.",
+    "osBuildMin": 22000,
+    "offlineSupported": false,
+    "policyGuardEligible": false,
+    "operations": [
+      {
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-338388Enabled",
+        "type": "DWORD",
+        "value": "0",
+        "revertOp": "restore",
+        "default": "1"
+      },
+      {
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-338389Enabled",
+        "type": "DWORD",
+        "value": "0",
+        "revertOp": "restore",
+        "default": "1"
+      },
+      {
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SystemPaneSuggestionsEnabled",
+        "type": "DWORD",
+        "value": "0",
+        "revertOp": "restore",
+        "default": "1"
+      },
+      {
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SilentInstalledAppsEnabled",
+        "type": "DWORD",
+        "value": "0",
+        "revertOp": "restore",
+        "default": "1"
+      }
+    ]
+  },
+  {
+    "id": "ui-widgets",
+    "name": "Disable Widgets & News Feed",
+    "category": "ui",
+    "risk": "Safe",
+    "description": "Disables the taskbar Widgets panel and background news feed synchronization via Dsh policy.",
+    "osBuildMin": 22000,
+    "offlineSupported": true,
+    "policyGuardEligible": true,
+    "operations": [
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Dsh",
+        "name": "AllowNewsAndInterests",
+        "type": "DWORD",
+        "value": "0",
+        "revertOp": "delete"
+      }
+    ]
+  },
+  {
+    "id": "ui-file-extensions",
+    "name": "Show Known File Extensions in Explorer",
+    "category": "ui",
+    "risk": "Safe",
+    "description": "Reveals file extensions (e.g. .exe, .ps1, .txt) in File Explorer for better visibility and security.",
+    "osBuildMin": 22000,
+    "offlineSupported": false,
+    "policyGuardEligible": false,
+    "operations": [
+      {
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "HideFileExt",
+        "type": "DWORD",
+        "value": "0",
+        "revertOp": "restore",
+        "default": "1"
+      }
+    ]
+  },
+  {
+    "id": "perf-game-dvr",
+    "name": "Disable Game DVR Background Recording",
+    "category": "performance",
+    "risk": "Safe",
+    "description": "Disables Xbox Game DVR background capture to reduce GPU/CPU overhead during fullscreen apps.",
+    "osBuildMin": 22000,
+    "offlineSupported": true,
+    "policyGuardEligible": true,
+    "operations": [
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR",
+        "name": "AllowGameDVR",
+        "type": "DWORD",
+        "value": "0",
+        "revertOp": "delete"
+      }
+    ]
+  },
+  {
+    "id": "perf-bg-apps",
+    "name": "Deny Background Execution for Store Apps",
+    "category": "performance",
+    "risk": "Moderate",
+    "description": "Sets LetAppsRunInBackground=2 via AppPrivacy policy to stop UWP apps from waking up in the background.",
+    "osBuildMin": 22000,
+    "offlineSupported": true,
+    "policyGuardEligible": true,
+    "operations": [
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+        "name": "LetAppsRunInBackground",
+        "type": "DWORD",
+        "value": "2",
+        "revertOp": "delete"
+      }
+    ]
+  }
+]

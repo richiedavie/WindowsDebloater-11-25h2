@@ -5,10 +5,16 @@
 // @ts-ignore: Unused imports
 import type { Events } from "@wailsio/runtime";
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import type * as models$0 from "../../../../../windows11-debre/internal/models/models.js";
+
 declare module "@wailsio/runtime" {
     namespace Events {
         interface CustomEvents {
-            "time": string;
+            "debre:log": models$0.LogEntry;
+            "debre:progress": models$0.ProgressEvent;
+            "debre:state-changed": string;
         }
     }
 }

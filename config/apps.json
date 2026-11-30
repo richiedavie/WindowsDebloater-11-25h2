@@ -1,0 +1,182 @@
+[
+  {
+    "id": "copilot-app",
+    "name": "Microsoft Copilot",
+    "packagePattern": "Microsoft.Copilot",
+    "category": "ai",
+    "risk": "Safe",
+    "description": "Standalone Microsoft Copilot UWP application package.",
+    "offlineSupported": true
+  },
+  {
+    "id": "clipchamp",
+    "name": "Clipchamp Video Editor",
+    "packagePattern": "Clipchamp.Clipchamp",
+    "category": "media",
+    "risk": "Safe",
+    "description": "Pre-installed cloud-connected video editor.",
+    "offlineSupported": true
+  },
+  {
+    "id": "bing-news",
+    "name": "Microsoft News",
+    "packagePattern": "Microsoft.BingNews",
+    "category": "bing",
+    "risk": "Safe",
+    "description": "Bing-powered news aggregator app.",
+    "offlineSupported": true
+  },
+  {
+    "id": "bing-weather",
+    "name": "MSN Weather",
+    "packagePattern": "Microsoft.BingWeather",
+    "category": "bing",
+    "risk": "Safe",
+    "description": "Bing Weather UWP app and background tile updater.",
+    "offlineSupported": true
+  },
+  {
+    "id": "bing-search",
+    "name": "Bing Search",
+    "packagePattern": "Microsoft.BingSearch",
+    "category": "bing",
+    "risk": "Safe",
+    "description": "Web search provider package for Windows Search.",
+    "offlineSupported": true
+  },
+  {
+    "id": "solitaire",
+    "name": "Microsoft Solitaire Collection",
+    "packagePattern": "Microsoft.MicrosoftSolitaireCollection",
+    "category": "gaming",
+    "risk": "Safe",
+    "description": "Ad-supported pre-installed card games.",
+    "offlineSupported": true
+  },
+  {
+    "id": "xbox-app",
+    "name": "Xbox App",
+    "packagePattern": "Microsoft.GamingApp",
+    "category": "gaming",
+    "risk": "Safe",
+    "description": "Xbox storefront and Game Pass client.",
+    "offlineSupported": true
+  },
+  {
+    "id": "xbox-gamebar",
+    "name": "Xbox Game Bar",
+    "packagePattern": "Microsoft.XboxGamingOverlay",
+    "category": "gaming",
+    "risk": "Moderate",
+    "description": "In-game overlay and capture widget.",
+    "offlineSupported": true
+  },
+  {
+    "id": "xbox-speech",
+    "name": "Xbox Speech-to-Text Overlay",
+    "packagePattern": "Microsoft.XboxSpeechToTextOverlay",
+    "category": "gaming",
+    "risk": "Safe",
+    "description": "Xbox party voice transcription overlay.",
+    "offlineSupported": true
+  },
+  {
+    "id": "office-hub",
+    "name": "Microsoft 365 (Office) Hub",
+    "packagePattern": "Microsoft.MicrosoftOfficeHub",
+    "category": "productivity",
+    "risk": "Safe",
+    "description": "Promotional Microsoft 365 launcher hub.",
+    "offlineSupported": true
+  },
+  {
+    "id": "todos",
+    "name": "Microsoft To Do",
+    "packagePattern": "Microsoft.Todos",
+    "category": "productivity",
+    "risk": "Safe",
+    "description": "Cloud task list application.",
+    "offlineSupported": true
+  },
+  {
+    "id": "power-automate",
+    "name": "Power Automate Desktop",
+    "packagePattern": "Microsoft.PowerAutomateDesktop",
+    "category": "productivity",
+    "risk": "Safe",
+    "description": "Pre-installed RPA automation client.",
+    "offlineSupported": true
+  },
+  {
+    "id": "feedback-hub",
+    "name": "Feedback Hub",
+    "packagePattern": "Microsoft.WindowsFeedbackHub",
+    "category": "system",
+    "risk": "Safe",
+    "description": "Microsoft diagnostic feedback submission app.",
+    "offlineSupported": true
+  },
+  {
+    "id": "get-help",
+    "name": "Get Help",
+    "packagePattern": "Microsoft.GetHelp",
+    "category": "system",
+    "risk": "Safe",
+    "description": "Microsoft support troubleshooter wrapper.",
+    "offlineSupported": true
+  },
+  {
+    "id": "get-started",
+    "name": "Tips (Get Started)",
+    "packagePattern": "Microsoft.Getstarted",
+    "category": "system",
+    "risk": "Safe",
+    "description": "Windows onboarding tips and feature promos.",
+    "offlineSupported": true
+  },
+  {
+    "id": "people",
+    "name": "Microsoft People",
+    "packagePattern": "Microsoft.People",
+    "category": "productivity",
+    "risk": "Safe",
+    "description": "Legacy contacts integration app.",
+    "offlineSupported": true
+  },
+  {
+    "id": "maps",
+    "name": "Windows Maps",
+    "packagePattern": "Microsoft.WindowsMaps",
+    "category": "bing",
+    "risk": "Safe",
+    "description": "Pre-installed Bing Maps client.",
+    "offlineSupported": true
+  },
+  {
+    "id": "zune-video",
+    "name": "Movies & TV",
+    "packagePattern": "Microsoft.ZuneVideo",
+    "category": "media",
+    "risk": "Safe",
+    "description": "Microsoft Store video player and storefront.",
+    "offlineSupported": true
+  },
+  {
+    "id": "outlook-new",
+    "name": "Outlook for Windows (New)",
+    "packagePattern": "Microsoft.OutlookForWindows",
+    "category": "productivity",
+    "risk": "Safe",
+    "description": "WebView-based Outlook replacement app.",
+    "offlineSupported": true
+  },
+  {
+    "id": "phone-link",
+    "name": "Phone Link",
+    "packagePattern": "Microsoft.YourPhone",
+    "category": "productivity",
+    "risk": "Moderate",
+    "description": "Background Android/iOS phone sync daemon and UI.",
+    "offlineSupported": true
+  }
+]

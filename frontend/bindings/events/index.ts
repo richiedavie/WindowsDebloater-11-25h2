@@ -9,7 +9,17 @@ import type {} from "../github.com/wailsapp/wails/v3/internal/eventdata.js";
 import "../github.com/wailsapp/wails/v3/internal/eventcreate.js";
 
 /**
- * Name of the custom event "time".
+ * Name of the custom event "debre:log".
  */
-export const Time = "time";
+export const DebreLog = "debre:log";
+
+/**
+ * Name of the custom event "debre:progress".
+ */
+export const DebreProgress = "debre:progress";
+
+/**
+ * Name of the custom event "debre:state-changed".
+ */
+export const DebreStateChanged = "debre:state-changed";
 
