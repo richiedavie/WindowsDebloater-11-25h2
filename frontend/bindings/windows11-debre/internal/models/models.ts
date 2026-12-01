@@ -8,6 +8,8 @@ export interface ActionResult {
     "success": boolean;
     "message": string;
     "snapshotId"?: string;
+    "backupDir"?: string;
+    "reportPath"?: string;
     "succeeded": number;
     "failed": number;
     "errors"?: string[] | null;
@@ -35,6 +37,24 @@ export interface AppState {
     "installed": boolean;
     "provisioned": boolean;
     "fullName": string;
+}
+
+/**
+ * ExecutionPlan specifies a batch of tweaks, apps, and services (with optional per-service overrides).
+ */
+export interface ExecutionPlan {
+    /**
+     * "Safe" | "Balanced" | "Aggressive"
+     */
+    "preset"?: string;
+    "tweakIds"?: string[] | null;
+    "appIds"?: string[] | null;
+    "serviceNames"?: string[] | null;
+
+    /**
+     * map[serviceName] -> "Manual" | "Disabled"
+     */
+    "serviceOverrides"?: { [_ in string]?: string } | null;
 }
 
 /**
@@ -120,7 +140,7 @@ export interface ServiceState {
     "displayName": string;
 
     /**
-     * "ai" | "telemetry" | "performance" | "bloat" | "hardware" | "updates"
+     * "AI & Copilot" | "Telemetry" | "Unused Features" | "Mobile Sync" | "Xbox & Gaming" | "Performance" | "Unused Hardware"
      */
     "category": string;
 
@@ -129,6 +149,12 @@ export interface ServiceState {
      */
     "risk": string;
     "description": string;
+    "warningNote"?: string;
+
+    /**
+     * "Manual" | "Disabled"
+     */
+    "recommendedAction": string;
 
     /**
      * 3 = Manual, 4 = Disabled
@@ -136,13 +162,9 @@ export interface ServiceState {
     "recommendedStart": number;
 
     /**
-     * 2 = Auto, 3 = Manual
+     * 2 = Auto, 3 = Manual, 4 = Disabled
      */
     "defaultStart": number;
-
-    /**
-     * True ONLY for telemetry (DiagTrack, dmwappushservice) and Update Blocker services
-     */
     "allowDisable": boolean;
     "updateBlockerOnly": boolean;
     "offlineSupported": boolean;
@@ -151,7 +173,18 @@ export interface ServiceState {
      * 2 = Auto, 3 = Manual, 4 = Disabled, -1 = NotFound
      */
     "currentStart": number;
+
+    /**
+     * "Automatic" | "Automatic (Delayed)" | "Manual" | "Disabled" | "NotFound"
+     */
+    "startupType": string;
     "running": boolean;
+
+    /**
+     * "Running" | "Stopped"
+     */
+    "runningState": string;
+    "delayedAutoStart": boolean;
     "optimized": boolean;
 }
 
@@ -206,6 +239,16 @@ export interface SystemInfo {
      * "Enabled" | "Disabled" | "NotPresent"
      */
     "recallFeatureState": string;
+}
+
+/**
+ * SystemScanResult summarizes live OS info, services, tweaks, and AppX packages.
+ */
+export interface SystemScanResult {
+    "systemInfo": SystemInfo;
+    "services": ServiceState[] | null;
+    "tweaks": TweakState[] | null;
+    "apps": AppState[] | null;
 }
 
 /**

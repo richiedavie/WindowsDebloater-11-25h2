@@ -20,6 +20,7 @@ type Engine interface {
 
 	// Windows Service operations (Start: 2=Auto, 3=Manual, 4=Disabled)
 	GetServiceStart(name string) (startType int, running bool, err error)
+	GetServiceStatus(name string) (startType int, delayed bool, running bool, err error)
 	SetServiceStart(name string, startType int) error
 
 	// DISM Optional Feature operations (e.g. "Recall")

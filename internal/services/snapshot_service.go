@@ -96,7 +96,9 @@ func (s *SnapshotService) CreateSnapshot(label string) (models.Snapshot, error) 
 		})
 	}
 
+	seenSvc := make(map[string]bool)
 	for _, svc := range s.ctx.Services {
+		seenSvc[svc.Name] = true
 		start, _, err := s.ctx.Engine.GetServiceStart(svc.Name)
 		if err != nil || start < 0 {
 			continue
@@ -105,6 +107,17 @@ func (s *SnapshotService) CreateSnapshot(label string) (models.Snapshot, error) 
 			Name:  svc.Name,
 			Start: start,
 		})
+	}
+	for _, extra := range []string{"wuauserv", "UsoSvc"} {
+		if seenSvc[extra] {
+			continue
+		}
+		if start, _, err := s.ctx.Engine.GetServiceStart(extra); err == nil && start >= 0 {
+			snap.ServiceBackups = append(snap.ServiceBackups, models.SnapshotServiceBackup{
+				Name:  extra,
+				Start: start,
+			})
+		}
 	}
 
 	recallState, err := s.ctx.Engine.GetFeatureState("Recall")

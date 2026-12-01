@@ -188,18 +188,29 @@ func (e *WindowsEngine) DeleteRegistryValue(hive, path, name string) error {
 }
 
 func (e *WindowsEngine) GetServiceStart(name string) (int, bool, error) {
+	start, _, running, err := e.GetServiceStatus(name)
+	return start, running, err
+}
+
+func (e *WindowsEngine) GetServiceStatus(name string) (int, bool, bool, error) {
 	subkey := `SYSTEM\CurrentControlSet\Services\` + name
 	exists, valStr, err := e.ReadRegistryValue("HKLM", subkey, "Start", "DWORD")
 	if err != nil || !exists {
-		return -1, false, err
+		return -1, false, false, err
 	}
 	startType, err := strconv.Atoi(valStr)
 	if err != nil {
-		return -1, false, err
+		return -1, false, false, err
+	}
+	delayed := false
+	if startType == 2 {
+		if dOk, dVal, _ := e.ReadRegistryValue("HKLM", subkey, "DelayedAutostart", "DWORD"); dOk && dVal == "1" {
+			delayed = true
+		}
 	}
 	out, _ := runHidden("sc.exe", "query", name)
 	running := strings.Contains(out, "RUNNING")
-	return startType, running, nil
+	return startType, delayed, running, nil
 }
 
 func (e *WindowsEngine) SetServiceStart(name string, startType int) error {
@@ -211,6 +222,7 @@ func (e *WindowsEngine) SetServiceStart(name string, startType int) error {
 		return err
 	}
 	if startType == 4 || startType == 3 {
+		_ = e.WriteRegistryValue("HKLM", subkey, "DelayedAutostart", "DWORD", "0")
 		_, _ = runHidden("sc.exe", "stop", name)
 	}
 	return nil

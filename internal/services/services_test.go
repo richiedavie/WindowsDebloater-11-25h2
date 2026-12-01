@@ -35,6 +35,12 @@ func setupTestSuite(t *testing.T) (
 	return eng, ctx, tweakSvc, svcMgr, updSvc, wimSvc, snapSvc
 }
 
+func newTestSystemService(ctx *services.AppContext, svcMgr *services.ServiceManagerService) *services.SystemService {
+	tweakSvc := services.NewTweakService(ctx)
+	appxSvc := services.NewAppXService(ctx)
+	return services.NewSystemService(ctx, tweakSvc, svcMgr, appxSvc)
+}
+
 func TestConfigCatalogsAndAISubsystems(t *testing.T) {
 	tweaks, err := config.LoadTweaks()
 	if err != nil || len(tweaks) == 0 {
@@ -54,14 +60,8 @@ func TestConfigCatalogsAndAISubsystems(t *testing.T) {
 	for _, s := range svcs {
 		if s.Name == "WSAIFabricSvc" {
 			foundWSAI = true
-			if s.RecommendedStart != 3 || s.AllowDisable {
-				t.Fatalf("WSAIFabricSvc must default to Manual (3) and disallow hard-disable, got Start=%d AllowDisable=%v", s.RecommendedStart, s.AllowDisable)
-			}
-		}
-		// Verify Safe Service Defaults invariant across entire catalog
-		if s.Category != "telemetry" && !s.UpdateBlockerOnly {
-			if s.RecommendedStart != 3 || s.AllowDisable {
-				t.Fatalf("Service %s violates Safe Service Defaults: RecommendedStart=%d AllowDisable=%v", s.Name, s.RecommendedStart, s.AllowDisable)
+			if s.RecommendedStart != 3 || s.RecommendedAction != "Manual" {
+				t.Fatalf("WSAIFabricSvc must default to Manual (3), got Start=%d Action=%q", s.RecommendedStart, s.RecommendedAction)
 			}
 		}
 	}
@@ -101,12 +101,12 @@ func TestConfigCatalogsAndAISubsystems(t *testing.T) {
 func TestSafeServiceDefaultsEnforcement(t *testing.T) {
 	_, _, _, svcMgr, _, _, _ := setupTestSuite(t)
 
-	// Attempting to hard-disable WSAIFabricSvc or SysMain (Start=4) must be rejected
-	if res, err := svcMgr.SetServiceStartType("WSAIFabricSvc", 4); err == nil || res.Success {
-		t.Fatal("expected SetServiceStartType(WSAIFabricSvc, 4) to be rejected by Safe Service Defaults")
+	// Attempting to modify a ProtectedService (RpcSs, WinDefend) must be rejected
+	if res, err := svcMgr.SetServiceStartType("RpcSs", 4); err == nil || res.Success {
+		t.Fatal("expected SetServiceStartType(RpcSs, 4) to be rejected by ProtectedServices")
 	}
-	if res, err := svcMgr.SetServiceStartType("SysMain", 4); err == nil || res.Success {
-		t.Fatal("expected SetServiceStartType(SysMain, 4) to be rejected by Safe Service Defaults")
+	if res, err := svcMgr.SetServiceStartType("WinDefend", 3); err == nil || res.Success {
+		t.Fatal("expected SetServiceStartType(WinDefend, 3) to be rejected by ProtectedServices")
 	}
 
 	// Setting WSAIFabricSvc to Manual (3) must succeed
@@ -114,7 +114,7 @@ func TestSafeServiceDefaultsEnforcement(t *testing.T) {
 		t.Fatalf("expected WSAIFabricSvc=3 to succeed, got err=%v", err)
 	}
 
-	// Telemetry services (DiagTrack, dmwappushservice) ARE allowed to be Disabled (Start=4)
+	// Telemetry services (DiagTrack) ARE allowed to be Disabled (Start=4)
 	if res, err := svcMgr.SetServiceStartType("DiagTrack", 4); err != nil || !res.Success {
 		t.Fatalf("expected DiagTrack=4 to succeed, got err=%v", err)
 	}

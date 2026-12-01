@@ -37,22 +37,30 @@ type TweakState struct {
 type ServiceDefinition struct {
 	Name              string `json:"name"`
 	DisplayName       string `json:"displayName"`
-	Category          string `json:"category"` // "ai" | "telemetry" | "performance" | "bloat" | "hardware" | "updates"
+	Category          string `json:"category"` // "AI & Copilot" | "Telemetry" | "Unused Features" | "Mobile Sync" | "Xbox & Gaming" | "Performance" | "Unused Hardware"
 	Risk              string `json:"risk"`     // "Safe" | "Moderate" | "Aggressive"
 	Description       string `json:"description"`
-	RecommendedStart  int    `json:"recommendedStart"` // 3 = Manual, 4 = Disabled
-	DefaultStart      int    `json:"defaultStart"`     // 2 = Auto, 3 = Manual
-	AllowDisable      bool   `json:"allowDisable"`     // True ONLY for telemetry (DiagTrack, dmwappushservice) and Update Blocker services
+	WarningNote       string `json:"warningNote,omitempty"`
+	RecommendedAction string `json:"recommendedAction"` // "Manual" | "Disabled"
+	RecommendedStart  int    `json:"recommendedStart"`  // 3 = Manual, 4 = Disabled
+	DefaultStart      int    `json:"defaultStart"`      // 2 = Auto, 3 = Manual, 4 = Disabled
+	AllowDisable      bool   `json:"allowDisable"`
 	UpdateBlockerOnly bool   `json:"updateBlockerOnly"`
 	OfflineSupported  bool   `json:"offlineSupported"`
 }
 
+// ServiceItem is an alias for ServiceDefinition for clarity in config/service callers.
+type ServiceItem = ServiceDefinition
+
 // ServiceState combines ServiceDefinition with live SCM/Registry state.
 type ServiceState struct {
 	ServiceDefinition
-	CurrentStart int    `json:"currentStart"` // 2 = Auto, 3 = Manual, 4 = Disabled, -1 = NotFound
-	Running      bool   `json:"running"`
-	Optimized    bool   `json:"optimized"`
+	CurrentStart     int    `json:"currentStart"`     // 2 = Auto, 3 = Manual, 4 = Disabled, -1 = NotFound
+	StartupType      string `json:"startupType"`      // "Automatic" | "Automatic (Delayed)" | "Manual" | "Disabled" | "NotFound"
+	Running          bool   `json:"running"`
+	RunningState     string `json:"runningState"`     // "Running" | "Stopped"
+	DelayedAutoStart bool   `json:"delayedAutoStart"`
+	Optimized        bool   `json:"optimized"`
 }
 
 // AppDefinition represents a removable AppX / UWP package from config/apps.json.
@@ -164,11 +172,41 @@ type WimActionRequest struct {
 	RemoveAppIDs             []string `json:"removeAppIDs"`
 }
 
+// ExecutionPlan specifies a batch of tweaks, apps, and services (with optional per-service overrides).
+type ExecutionPlan struct {
+	Preset           string            `json:"preset,omitempty"` // "Safe" | "Balanced" | "Aggressive"
+	TweakIDs         []string          `json:"tweakIds,omitempty"`
+	AppIDs           []string          `json:"appIds,omitempty"`
+	ServiceNames     []string          `json:"serviceNames,omitempty"`
+	ServiceOverrides map[string]string `json:"serviceOverrides,omitempty"` // map[serviceName] -> "Manual" | "Disabled"
+}
+
+// SystemScanResult summarizes live OS info, services, tweaks, and AppX packages.
+type SystemScanResult struct {
+	SystemInfo SystemInfo     `json:"systemInfo"`
+	Services   []ServiceState `json:"services"`
+	Tweaks     []TweakState   `json:"tweaks"`
+	Apps       []AppState     `json:"apps"`
+}
+
+// ServiceBackupRecord stores pre-change startup state for backups/<Timestamp>/services.json.
+type ServiceBackupRecord struct {
+	Name                string `json:"name"`
+	DisplayName         string `json:"displayName"`
+	PreviousStart       int    `json:"previousStart"`
+	PreviousStartupType string `json:"previousStartupType"`
+	TargetStart         int    `json:"targetStart"`
+	TargetAction        string `json:"targetAction"`
+	Timestamp           string `json:"timestamp"`
+}
+
 // ActionResult is a standardized response returned by mutating service methods.
 type ActionResult struct {
 	Success    bool     `json:"success"`
 	Message    string   `json:"message"`
 	SnapshotID string   `json:"snapshotId,omitempty"`
+	BackupDir  string   `json:"backupDir,omitempty"`
+	ReportPath string   `json:"reportPath,omitempty"`
 	Succeeded  int      `json:"succeeded"`
 	Failed     int      `json:"failed"`
 	Errors     []string `json:"errors,omitempty"`

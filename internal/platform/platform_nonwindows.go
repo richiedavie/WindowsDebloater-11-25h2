@@ -22,6 +22,7 @@ type simRegistryEntry struct {
 
 type simServiceEntry struct {
 	Start   int  `json:"start"`
+	Delayed bool `json:"delayed"`
 	Running bool `json:"running"`
 }
 
@@ -108,10 +109,25 @@ func (e *NonWindowsEngine) loadOrInit() {
 
 	if svcs, err := config.LoadServices(); err == nil {
 		for _, s := range svcs {
+			delayed := (s.Name == "MapsBroker" && s.DefaultStart == 2)
 			e.state.Services[s.Name] = simServiceEntry{
 				Start:   s.DefaultStart,
+				Delayed: delayed,
 				Running: s.DefaultStart == 2,
 			}
+		}
+	}
+	// Core Update Blocker services also tracked for UpdateBlockerService & Snapshots
+	if _, ok := e.state.Services["wuauserv"]; !ok {
+		e.state.Services["wuauserv"] = simServiceEntry{Start: 3, Running: false}
+	}
+	if _, ok := e.state.Services["UsoSvc"]; !ok {
+		e.state.Services["UsoSvc"] = simServiceEntry{Start: 2, Delayed: true, Running: true}
+	}
+	// Also seed critical protected services so tests can verify ProtectedServices blocks them
+	for _, crit := range []string{"RpcSs", "WinDefend", "EventLog"} {
+		if _, ok := e.state.Services[crit]; !ok {
+			e.state.Services[crit] = simServiceEntry{Start: 2, Running: true}
 		}
 	}
 	if apps, err := config.LoadApps(); err == nil {
@@ -196,13 +212,18 @@ func (e *NonWindowsEngine) DeleteRegistryValue(hive, path, name string) error {
 }
 
 func (e *NonWindowsEngine) GetServiceStart(name string) (int, bool, error) {
+	start, _, running, err := e.GetServiceStatus(name)
+	return start, running, err
+}
+
+func (e *NonWindowsEngine) GetServiceStatus(name string) (int, bool, bool, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	st, ok := e.state.Services[name]
 	if !ok {
-		return -1, false, nil
+		return -1, false, false, nil
 	}
-	return st.Start, st.Running, nil
+	return st.Start, st.Delayed && st.Start == 2, st.Running, nil
 }
 
 func (e *NonWindowsEngine) SetServiceStart(name string, startType int) error {
@@ -215,10 +236,12 @@ func (e *NonWindowsEngine) SetServiceStart(name string, startType int) error {
 	st.Start = startType
 	if startType == 4 {
 		st.Running = false
+		st.Delayed = false
 	} else if startType == 2 {
 		st.Running = true
 	} else if startType == 3 {
 		st.Running = false
+		st.Delayed = false
 	}
 	e.state.Services[name] = st
 	e.saveLocked()

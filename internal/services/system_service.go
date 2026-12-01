@@ -6,7 +6,7 @@ import (
 	"windows11-debre/internal/models"
 )
 
-// SystemService exposes host telemetry, activity logs, and one-click presets.
+// SystemService exposes host telemetry, full system scanning, activity logs, and ExecutionPlan presets.
 type SystemService struct {
 	ctx        *AppContext
 	tweakSvc   *TweakService
@@ -27,6 +27,37 @@ func NewSystemService(ctx *AppContext, tweakSvc *TweakService, serviceMgr *Servi
 // GetSystemInfo returns OS build, privilege level, simulation flag, and Recall/PolicyGuard status.
 func (s *SystemService) GetSystemInfo() (models.SystemInfo, error) {
 	return s.ctx.Engine.GetSystemInfo()
+}
+
+// GetServicesStatus returns all curated services with live startup types and running states.
+func (s *SystemService) GetServicesStatus() ([]models.ServiceState, error) {
+	return s.serviceMgr.GetServicesStatus()
+}
+
+// ScanSystem queries live OS info, services, tweaks, and AppX packages in one pass.
+func (s *SystemService) ScanSystem() (models.SystemScanResult, error) {
+	info, err := s.ctx.Engine.GetSystemInfo()
+	if err != nil {
+		return models.SystemScanResult{}, err
+	}
+	svcs, err := s.serviceMgr.GetServicesStatus()
+	if err != nil {
+		return models.SystemScanResult{}, err
+	}
+	tweaks, err := s.tweakSvc.ListTweaks()
+	if err != nil {
+		return models.SystemScanResult{}, err
+	}
+	apps, err := s.appxSvc.ListApps()
+	if err != nil {
+		return models.SystemScanResult{}, err
+	}
+	return models.SystemScanResult{
+		SystemInfo: info,
+		Services:   svcs,
+		Tweaks:     tweaks,
+		Apps:       apps,
+	}, nil
 }
 
 // GetLogs returns all buffered live activity log entries.
@@ -52,19 +83,27 @@ func (s *SystemService) CreateRestorePoint(description string) (models.ActionRes
 	return models.ActionResult{Success: true, Succeeded: 1, Message: "Created System Restore Point"}, nil
 }
 
-// ApplyPreset executes one of the curated reversible presets:
-// "safe" | "ai-privacy" | "full-reversible"
-func (s *SystemService) ApplyPreset(presetID string) (models.ActionResult, error) {
+// ExecutePlan runs a structured ExecutionPlan supporting preset defaults ("Safe", "Balanced", "Aggressive")
+// and per-service Manual/Disabled overrides.
+func (s *SystemService) ExecutePlan(plan models.ExecutionPlan) (models.ActionResult, error) {
+	var snapID string
 	if s.ctx.snapshotMgr != nil {
-		_, _ = s.ctx.snapshotMgr.CreateSnapshot("Preset: " + presetID)
+		label := "ExecutionPlan"
+		if plan.Preset != "" {
+			label = "Preset: " + plan.Preset
+		}
+		if snap, err := s.ctx.snapshotMgr.CreateSnapshot(label); err == nil {
+			snapID = snap.ID
+		}
 	}
 
-	var tweakIDs []string
-	var serviceNames []string
-	var appIDs []string
+	tweakIDs := append([]string{}, plan.TweakIDs...)
+	serviceNames := append([]string{}, plan.ServiceNames...)
+	appIDs := append([]string{}, plan.AppIDs...)
 
-	switch presetID {
-	case "safe":
+	switch plan.Preset {
+	case "":
+	case "safe", "Safe":
 		for _, t := range s.ctx.Tweaks {
 			if t.Risk == "Safe" && t.DismFeature == "" {
 				tweakIDs = append(tweakIDs, t.ID)
@@ -75,6 +114,17 @@ func (s *SystemService) ApplyPreset(presetID string) (models.ActionResult, error
 				serviceNames = append(serviceNames, svc.Name)
 			}
 		}
+	case "balanced", "Balanced":
+		for _, t := range s.ctx.Tweaks {
+			if t.Risk == "Safe" || t.Risk == "Moderate" {
+				tweakIDs = append(tweakIDs, t.ID)
+			}
+		}
+		for _, svc := range s.ctx.Services {
+			if (svc.Risk == "Safe" || svc.Risk == "Moderate") && !svc.UpdateBlockerOnly {
+				serviceNames = append(serviceNames, svc.Name)
+			}
+		}
 	case "ai-privacy":
 		for _, t := range s.ctx.Tweaks {
 			if t.Category == "ai" || t.Category == "privacy" {
@@ -82,11 +132,11 @@ func (s *SystemService) ApplyPreset(presetID string) (models.ActionResult, error
 			}
 		}
 		for _, svc := range s.ctx.Services {
-			if svc.Category == "ai" || svc.Category == "telemetry" {
+			if svc.Category == "AI & Copilot" || svc.Category == "Telemetry" {
 				serviceNames = append(serviceNames, svc.Name)
 			}
 		}
-	case "full-reversible":
+	case "aggressive", "Aggressive", "full-reversible":
 		for _, t := range s.ctx.Tweaks {
 			tweakIDs = append(tweakIDs, t.ID)
 		}
@@ -101,35 +151,41 @@ func (s *SystemService) ApplyPreset(presetID string) (models.ActionResult, error
 			}
 		}
 	default:
-		return models.ActionResult{Success: false, Message: fmt.Sprintf("Unknown preset %q", presetID)}, fmt.Errorf("unknown preset %q", presetID)
+		return models.ActionResult{Success: false, Message: fmt.Sprintf("Unknown preset %q", plan.Preset)}, fmt.Errorf("unknown preset %q", plan.Preset)
 	}
 
-	totalSucceeded := 0
-	totalFailed := 0
+	res := models.ActionResult{Success: true, SnapshotID: snapID}
 
 	if len(tweakIDs) > 0 {
 		r, _ := s.tweakSvc.ApplyTweaks(tweakIDs)
-		totalSucceeded += r.Succeeded
-		totalFailed += r.Failed
+		res.Succeeded += r.Succeeded
+		res.Failed += r.Failed
+		res.Errors = append(res.Errors, r.Errors...)
 	}
-	if len(serviceNames) > 0 {
-		r, _ := s.serviceMgr.ApplyServices(serviceNames)
-		totalSucceeded += r.Succeeded
-		totalFailed += r.Failed
+	if len(serviceNames) > 0 || len(plan.ServiceOverrides) > 0 {
+		r, _ := s.serviceMgr.ApplyServicesWithOverrides(serviceNames, plan.ServiceOverrides)
+		res.Succeeded += r.Succeeded
+		res.Failed += r.Failed
+		res.Errors = append(res.Errors, r.Errors...)
+		res.BackupDir = r.BackupDir
+		res.ReportPath = r.ReportPath
 	}
 	if len(appIDs) > 0 {
 		r, _ := s.appxSvc.RemoveApps(appIDs)
-		totalSucceeded += r.Succeeded
-		totalFailed += r.Failed
+		res.Succeeded += r.Succeeded
+		res.Failed += r.Failed
+		res.Errors = append(res.Errors, r.Errors...)
 	}
 
-	res := models.ActionResult{
-		Success:   totalFailed == 0,
-		Succeeded: totalSucceeded,
-		Failed:    totalFailed,
-		Message:   fmt.Sprintf("Preset %q completed (%d succeeded, %d failed)", presetID, totalSucceeded, totalFailed),
-	}
-	s.ctx.Log.Success("Preset", "%s", res.Message)
+	res.Success = (res.Failed == 0)
+	res.Message = fmt.Sprintf("Execution plan completed (%d succeeded, %d failed)", res.Succeeded, res.Failed)
+	s.ctx.Log.Success("Plan", "%s", res.Message)
 	s.ctx.NotifyStateChanged("all")
 	return res, nil
+}
+
+// ApplyPreset executes one of the curated reversible presets:
+// "safe" | "ai-privacy" | "full-reversible" | "Safe" | "Balanced" | "Aggressive"
+func (s *SystemService) ApplyPreset(presetID string) (models.ActionResult, error) {
+	return s.ExecutePlan(models.ExecutionPlan{Preset: presetID})
 }

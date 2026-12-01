@@ -4,6 +4,7 @@
 export type {
     ActionResult,
     AppState,
+    ExecutionPlan,
     LogEntry,
     PolicyGuardStatus,
     ProgressEvent,
@@ -13,6 +14,7 @@ export type {
     SnapshotRegistryBackup,
     SnapshotServiceBackup,
     SystemInfo,
+    SystemScanResult,
     TweakState,
     UpdatePolicyConfig,
     WimActionRequest,

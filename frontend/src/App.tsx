@@ -58,7 +58,7 @@ function App() {
       const [info, tw, sv, ap, uCfg, gStat, wim, snaps, initialLogs] = await Promise.all([
         SystemService.GetSystemInfo(),
         TweakService.ListTweaks(),
-        ServiceManagerService.ListServices(),
+        ServiceManagerService.GetServicesStatus(),
         AppXService.ListApps(),
         UpdateBlockerService.GetUpdateConfig(),
         UpdateBlockerService.GetPolicyGuardStatus(),
@@ -204,7 +204,11 @@ function App() {
               <ServicesView
                 services={services}
                 busy={busy}
-                onApplyServices={(names) => runAction(() => ServiceManagerService.ApplyServices(names))}
+                onApplyServicesWithOverrides={(names, overrides) =>
+                  runAction(() =>
+                    ServiceManagerService.ApplyServicesWithOverrides(names, overrides)
+                  )
+                }
                 onRestoreServices={(names) => runAction(() => ServiceManagerService.RestoreServices(names))}
                 onSetStartType={(name, startType) =>
                   runAction(() => ServiceManagerService.SetServiceStartType(name, startType))
